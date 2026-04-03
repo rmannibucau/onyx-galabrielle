@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galabrielle — The Onyx</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cinzel:wght@400;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #050508;
+    --deep: #0c0c14;
+    --gold: #c8902a;
+    --gold-light: #e8b86d;
+    --gold-pale: #f5d98a;
+    --ember: #ff6b2b;
+    --crimson: #8b1a2a;
+    --white: #f0ece4;
+    --white-dim: rgba(240,236,228,0.6);
+    --white-faint: rgba(240,236,228,0.15);
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'EB Garamond', serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ===== CANVAS PARTICLES ===== */
+  #ember-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 4rem;
+    background: linear-gradient(to bottom, rgba(5,5,8,0.95), transparent);
+  }
+
+  .nav-brand {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    opacity: 0.9;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 3rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold-light); }
+
+  /* ===== HERO ===== */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 80% at 50% 40%, rgba(200,144,42,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 50% at 70% 30%, rgba(255,107,43,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse 100% 100% at 50% 100%, rgba(139,26,42,0.25) 0%, transparent 60%),
+      linear-gradient(180deg, #050508 0%, #0a0812 40%, #050508 100%);
+  }
+
+  .hero-img-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url('cover.webp');
+    background-size: cover;
+    background-position: center 20%;
+    opacity: 0.18;
+    filter: saturate(0.4) contrast(1.2);
+    mix-blend-mode: luminosity;
+  }
+
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 100% 100% at 50% 50%, transparent 30%, rgba(5,5,8,0.7) 100%),
+      linear-gradient(to top, var(--black) 0%, transparent 40%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 2rem;
+  }
+
+  .hero-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.6em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.3s forwards;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(3.5rem, 10vw, 9rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    background: linear-gradient(160deg, var(--gold-pale) 0%, var(--gold-light) 40%, var(--gold) 70%, var(--ember) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 60px rgba(200,144,42,0.4));
+    opacity: 0;
+    animation: fadeUp 1.2s ease 0.5s forwards;
+  }
+
+  .hero-subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.65rem, 1.5vw, 0.9rem);
+    letter-spacing: 0.55em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    margin-top: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.8s forwards;
+  }
+
+  .hero-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    margin: 2.5rem auto;
+    width: fit-content;
+    opacity: 0;
+    animation: fadeUp 1s ease 1s forwards;
+  }
+
+  .hero-divider::before,
+  .hero-divider::after {
+    content: '';
+    display: block;
+    width: 80px;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold));
+  }
+  .hero-divider::after {
+    background: linear-gradient(to left, transparent, var(--gold));
+  }
+
+  .hero-divider-gem {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px var(--gold);
+  }
+
+  .hero-genre {
+    font-family: 'EB Garamond', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--white-dim);
+    letter-spacing: 0.05em;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.1s forwards;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-top: 3.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.3s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 1.1rem 2.8rem;
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    color: var(--black);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    font-weight: 700;
+  }
+
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--gold-pale), var(--gold-light));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,144,42,0.4); }
+
+  .btn-secondary {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    padding: 1.1rem 2.8rem;
+    background: transparent;
+    color: var(--gold-light);
+    border: 1px solid rgba(200,144,42,0.4);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold-pale);
+    background: rgba(200,144,42,0.08);
+    transform: translateY(-2px);
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 1s ease 2s forwards;
+  }
+
+  .scroll-hint span {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  /* ===== COVER SECTION ===== */
+  .cover-section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .cover-img-container {
+    position: relative;
+  }
+
+  .cover-img-container img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    filter: saturate(0.9) contrast(1.05);
+  }
+
+  .cover-img-frame {
+    position: absolute;
+    inset: -12px;
+    border: 1px solid rgba(200,144,42,0.25);
+    pointer-events: none;
+  }
+
+  .cover-img-frame::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 30px; height: 30px;
+    border-top: 2px solid var(--gold);
+    border-left: 2px solid var(--gold);
+  }
+  .cover-img-frame::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 30px; height: 30px;
+    border-bottom: 2px solid var(--gold);
+    border-right: 2px solid var(--gold);
+  }
+
+  .cover-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, rgba(200,144,42,0.15) 0%, transparent 60%);
+    mix-blend-mode: screen;
+    pointer-events: none;
+  }
+
+  .about-content {}
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    background: linear-gradient(135deg, var(--white) 0%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1.5rem;
+  }
+
+  .about-text {
+    font-size: 1.1rem;
+    line-height: 1.9;
+    color: var(--white-dim);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-text em {
+    color: var(--gold-light);
+    font-style: italic;
+  }
+
+  .stat-row {
+    display: flex;
+    gap: 2.5rem;
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(200,144,42,0.15);
+  }
+
+  .stat { text-align: left; }
+
+  .stat-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.6rem;
+    color: var(--gold-light);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--white-dim);
+    font-family: 'Cinzel', serif;
+    text-transform: uppercase;
+  }
+
+  /* ===== DIVIDER ORNAMENT ===== */
+  .ornament {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+    padding: 2rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .ornament-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(200,144,42,0.3), transparent);
+    max-width: 300px;
+  }
+
+  .ornament-symbol {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.2rem;
+    color: var(--gold);
+    opacity: 0.6;
+  }
+
+  /* ===== LYRICS ===== */
+  .lyrics-section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 4rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .lyrics-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 50% 50%, rgba(200,144,42,0.05) 0%, transparent 70%);
+    z-index: -1;
+  }
+
+  .lyrics-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+
+  .lyrics-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    background: linear-gradient(135deg, var(--gold-pale), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .lyrics-artist {
+    font-family: 'Cinzel', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.4em;
+    color: var(--white-dim);
+    text-transform: uppercase;
+  }
+
+  .stanza {
+    margin-bottom: 3.5rem;
+  }
+
+  .stanza-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(200,144,42,0.15);
+    display: inline-block;
+  }
+
+  .stanza-lines {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    line-height: 2;
+    color: var(--white-dim);
+    font-style: italic;
+    letter-spacing: 0.02em;
+  }
+
+  .stanza.refrain .stanza-lines {
+    color: var(--white);
+    font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .refrain-highlight {
+    color: var(--gold-light);
+  }
+
+  .solo-block {
+    margin: 3rem 0;
+    padding: 2rem 2.5rem;
+    border-left: 2px solid var(--gold);
+    background: linear-gradient(to right, rgba(200,144,42,0.08), transparent);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .solo-block::before {
+    content: '⚡';
+    position: absolute;
+    right: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 3rem;
+    opacity: 0.1;
+  }
+
+  .solo-block p {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+  }
+
+  .solo-block p:first-child {
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.5rem;
+    color: var(--gold-pale);
+  }
+
+  /* ===== VERSIONS / TRACKLIST ===== */
+  .versions-section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 4rem;
+    background: linear-gradient(to bottom, transparent, rgba(12,12,20,0.8), transparent);
+  }
+
+  .versions-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .versions-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .versions-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    background: linear-gradient(135deg, var(--gold-pale), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .track {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.8rem 0;
+    border-bottom: 1px solid rgba(200,144,42,0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+
+  .track:hover {
+    padding-left: 1rem;
+  }
+
+  .track:hover .track-num { color: var(--gold); }
+
+  .track-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold);
+    opacity: 0.5;
+    letter-spacing: 0.15em;
+    min-width: 2rem;
+    transition: color 0.3s;
+  }
+
+  .track-play {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,144,42,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    flex-shrink: 0;
+  }
+
+  .track:hover .track-play {
+    background: rgba(200,144,42,0.15);
+    border-color: var(--gold);
+  }
+
+  .play-icon {
+    width: 0;
+    height: 0;
+    border-top: 6px solid transparent;
+    border-bottom: 6px solid transparent;
+    border-left: 10px solid var(--gold);
+    margin-left: 2px;
+  }
+
+  .track-info { flex: 1; }
+
+  .track-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    color: var(--white);
+    margin-bottom: 0.2rem;
+  }
+
+  .track-desc {
+    font-size: 0.85rem;
+    color: var(--white-dim);
+    font-style: italic;
+  }
+
+  .track-type {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.6;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid rgba(200,144,42,0.2);
+  }
+
+  /* ===== COVERS GALLERY ===== */
+  .gallery-section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 4rem;
+  }
+
+  .gallery-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .gallery-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .gallery-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    background: linear-gradient(135deg, var(--gold-pale), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .gallery-item {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    cursor: pointer;
+  }
+
+  .gallery-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.8) contrast(1.1);
+    transition: all 0.6s ease;
+  }
+
+  .gallery-item:hover img {
+    transform: scale(1.05);
+    filter: saturate(1.1) contrast(1.05);
+  }
+
+  .gallery-item-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(5,5,8,0.8) 0%, transparent 50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    display: flex;
+    align-items: flex-end;
+    padding: 1.5rem;
+  }
+
+  .gallery-item:hover .gallery-item-overlay { opacity: 1; }
+
+  .gallery-item-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+  }
+
+  /* ===== STICKY PLAYER ===== */
+  #sticky-player {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 200;
+    background: linear-gradient(to right, rgba(8,6,12,0.97), rgba(14,10,20,0.97));
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(200,144,42,0.2);
+    padding: 0.9rem 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    transform: translateY(100%);
+    transition: transform 0.4s ease;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.6);
+  }
+
+  #sticky-player.active { transform: translateY(0); }
+
+  .player-thumb {
+    width: 48px; height: 48px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 1px solid rgba(200,144,42,0.3);
+  }
+
+  .player-info { flex: 0 0 220px; min-width: 0; }
+
+  .player-track-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-track-sub {
+    font-size: 0.75rem;
+    color: var(--gold);
+    font-style: italic;
+    opacity: 0.7;
+    margin-top: 0.15rem;
+  }
+
+  .player-controls {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .ctrl-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--white-dim);
+    font-size: 1rem;
+    padding: 0.3rem;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+  }
+
+  .ctrl-btn:hover { color: var(--gold-light); }
+
+  #play-pause-btn {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--ember));
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    box-shadow: 0 0 20px rgba(200,144,42,0.3);
+  }
+
+  #play-pause-btn:hover { transform: scale(1.08); box-shadow: 0 0 30px rgba(200,144,42,0.5); }
+
+  .pp-icon { color: var(--black); font-size: 1rem; line-height: 1; }
+
+  .player-progress-wrap { flex: 1; display: flex; flex-direction: column; gap: 0.3rem; }
+
+  .player-time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.1em;
+    color: var(--white-dim);
+    opacity: 0.6;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-bar-bg:hover { height: 5px; margin-top: -1px; }
+
+  #progress-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--gold), var(--ember));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.1s linear;
+    pointer-events: none;
+  }
+
+  .player-volume {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+  }
+
+  .player-volume span { color: var(--white-dim); font-size: 0.9rem; opacity: 0.7; }
+
+  #volume-slider {
+    -webkit-appearance: none;
+    width: 70px;
+    height: 3px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  #volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--gold);
+    cursor: pointer;
+  }
+
+  /* ===== STREAMING ===== */
+  .stream-section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem 4rem;
+    text-align: center;
+  }
+
+  .stream-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 70% at 50% 50%, rgba(200,144,42,0.06) 0%, transparent 70%);
+    z-index: -1;
+  }
+
+  .stream-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.5rem, 3vw, 2.5rem);
+    background: linear-gradient(135deg, var(--gold-pale), var(--gold));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+  }
+
+  .stream-subtitle {
+    font-size: 1rem;
+    color: var(--white-dim);
+    font-style: italic;
+    margin-bottom: 4rem;
+  }
+
+  .stream-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 4rem;
+  }
+
+  .stream-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.9rem 2rem;
+    border: 1px solid rgba(200,144,42,0.25);
+    text-decoration: none;
+    color: var(--white-dim);
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: all 0.3s;
+    background: rgba(255,255,255,0.02);
+  }
+
+  .stream-btn:hover {
+    background: rgba(200,144,42,0.1);
+    border-color: var(--gold);
+    color: var(--gold-light);
+    transform: translateY(-2px);
+  }
+
+  .stream-icon {
+    font-size: 1.1rem;
+  }
+
+  /* ===== QUOTE BAND ===== */
+  .quote-band {
+    position: relative;
+    z-index: 1;
+    padding: 5rem 4rem;
+    border-top: 1px solid rgba(200,144,42,0.1);
+    border-bottom: 1px solid rgba(200,144,42,0.1);
+    background: linear-gradient(135deg, rgba(139,26,42,0.08) 0%, transparent 50%, rgba(200,144,42,0.04) 100%);
+    text-align: center;
+  }
+
+  .quote-text {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.2rem, 3vw, 2.2rem);
+    line-height: 1.6;
+    background: linear-gradient(135deg, var(--white) 0%, var(--gold-light) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .quote-attr {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-top: 2rem;
+    opacity: 0.7;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 4rem;
+    text-align: center;
+    border-top: 1px solid rgba(200,144,42,0.08);
+  }
+
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.5rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .footer-text {
+    font-size: 0.8rem;
+    color: var(--white-dim);
+    opacity: 0.4;
+    letter-spacing: 0.1em;
+    font-style: italic;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.1); }
+  }
+
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96% { opacity: 0.8; }
+    97% { opacity: 1; }
+    98% { opacity: 0.6; }
+  }
+
+  /* ===== SCROLL REVEAL ===== */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 2rem; }
+    .nav-links { display: none; }
+    .cover-section { grid-template-columns: 1fr; gap: 3rem; padding: 4rem 2rem; }
+    .lyrics-section, .versions-section, .gallery-section, .stream-section { padding: 4rem 2rem; }
+    .gallery-grid { grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .stat-row { flex-wrap: wrap; gap: 1.5rem; }
+    .stream-buttons { flex-direction: column; align-items: center; }
+    footer { padding: 3rem 2rem; }
+    .quote-band { padding: 4rem 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="ember-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-brand">The Onyx</span>
+  <ul class="nav-links">
+    <li><a href="#about">Le Single</a></li>
+    <li><a href="#lyrics">Paroles</a></li>
+    <li><a href="#versions">Versions</a></li>
+    <li><a href="#stream">Écouter</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-img-overlay"></div>
+  <div class="hero-vignette"></div>
+  <div class="hero-content">
+    <p class="hero-label">The Onyx · Single 2025</p>
+    <h1 class="hero-title">Galabrielle</h1>
+    <p class="hero-subtitle">Belle Guerrière</p>
+    <div class="hero-divider">
+      <div class="hero-divider-gem"></div>
+    </div>
+    <p class="hero-genre">Une ballade rock — ardente, épique, intemporelle</p>
+    <div class="hero-cta-row">
+      <a href="#stream" class="btn-primary">Écouter maintenant</a>
+      <a href="#lyrics" class="btn-secondary">Lire les paroles</a>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Découvrir</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="cover-section" id="about">
+  <div class="cover-img-container reveal">
+    <img src="cover2.webp" alt="Galabrielle – The Onyx" onerror="this.style.background='linear-gradient(135deg,#1a1a2e,#0a0a14)';this.style.aspectRatio='1';this.style.width='100%'">
+    <div class="cover-img-frame"></div>
+    <div class="cover-glow"></div>
+  </div>
+  <div class="about-content">
+    <p class="section-label reveal">Le Single</p>
+    <h2 class="about-title reveal reveal-delay-1">Une ode au feu<br>qui ne s'éteint pas</h2>
+    <p class="about-text reveal reveal-delay-1">
+      <em>Galabrielle</em> est né d'un cri silencieux — la beauté déchirante d'un amour qui transcende le chaos. Portée par des guitares électriques qui brûlent comme des braises, la ballade s'élève en un hymne rock cinématographique, entre douceur et tempête.
+    </p>
+    <p class="about-text reveal reveal-delay-2">
+      Inspirée des grandes heures de <em>Bon Jovi</em> et des <em>Scorpions</em>, la chanson déploie un solo de guitare expressif — notes tenues, bends émotionnels, montée vers un climax dévastateur. Chic. Brûlant. Inoubliable.
+    </p>
+    <div class="stat-row reveal reveal-delay-2">
+      <div class="stat">
+        <span class="stat-num">5</span>
+        <span class="stat-label">Versions</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">4:32</span>
+        <span class="stat-label">Durée</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">Eb</span>
+        <span class="stat-label">Tonalité</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">141</span>
+        <span class="stat-label">BPM</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORNAMENT -->
+<div class="ornament">
+  <div class="ornament-line"></div>
+  <div class="ornament-symbol">✦</div>
+  <div class="ornament-line"></div>
+</div>
+
+<!-- QUOTE BAND -->
+<div class="quote-band">
+  <p class="quote-text reveal">"Si le monde s'écroule, je resterai fidèle — Je retrouverai toujours… Galabrielle"</p>
+  <p class="quote-attr reveal reveal-delay-1">The Onyx · Galabrielle, Belle Guerrière</p>
+</div>
+
+<!-- LYRICS -->
+<section class="lyrics-section" id="lyrics">
+  <div class="lyrics-bg"></div>
+  <div class="lyrics-header">
+    <p class="section-label reveal">Paroles</p>
+    <h2 class="lyrics-title reveal">Galabrielle</h2>
+    <p class="lyrics-artist reveal reveal-delay-1">The Onyx</p>
+  </div>
+
+  <div class="stanza reveal">
+    <span class="stanza-label">Couplet I</span>
+    <div class="stanza-lines">
+      Je marchais seul dans le silence de mes jours<br>
+      Tous les chemins me ramenaient au même détour<br>
+      Puis ta lumière a traversé mon ciel<br>
+      Et mon cœur a battu pour Galabrielle
+    </div>
+  </div>
+
+  <div class="stanza reveal">
+    <span class="stanza-label">Pré-Refrain</span>
+    <div class="stanza-lines">
+      Dans tes yeux j'ai trouvé ce que je cherchais<br>
+      Chaque part brisée en moi s'est apaisée
+    </div>
+  </div>
+
+  <div class="stanza refrain reveal">
+    <span class="stanza-label">Refrain</span>
+    <div class="stanza-lines">
+      <span class="refrain-highlight">Galabrielle</span>, t'es le feu dans mes veines<br>
+      Quand je murmure ton nom, s'efface la peine<br>
+      Si le monde s'écroule, je resterai fidèle<br>
+      Je retrouverai toujours… <span class="refrain-highlight">Galabrielle</span>
+    </div>
+  </div>
+
+  <div class="stanza reveal">
+    <span class="stanza-label">Couplet II</span>
+    <div class="stanza-lines">
+      Chaque instant avec toi semble irréel<br>
+      Comme un rêve fragile au goût éternel<br>
+      Quand tu me tiens, le chaos devient calme<br>
+      Comme si ton amour guérissait mon âme
+    </div>
+  </div>
+
+  <div class="stanza reveal">
+    <span class="stanza-label">Pré-Refrain</span>
+    <div class="stanza-lines">
+      Si je tombe, tu es là pour me porter<br>
+      Tu es la pièce qui manquait pour m'achever
+    </div>
+  </div>
+
+  <div class="stanza refrain reveal">
+    <span class="stanza-label">Refrain</span>
+    <div class="stanza-lines">
+      <span class="refrain-highlight">Galabrielle</span>, t'es le feu dans mes veines<br>
+      Quand je murmure ton nom, s'efface la peine<br>
+      Si le monde s'écroule, je resterai fidèle<br>
+      Je retrouverai toujours… <span class="refrain-highlight">Galabrielle</span>
+    </div>
+  </div>
+
+  <div class="stanza reveal">
+    <span class="stanza-label">Pont</span>
+    <div class="stanza-lines">
+      Si la nuit m'emporte<br>
+      Et me perd dans le vent<br>
+      Je crie ton prénom<br>
+      Comme un phare brûlant<br><br>
+      Et si le temps nous brise<br>
+      Je lutterai encore<br>
+      Chaque larme, chaque blessure<br>
+      Je te les offre sans remords
+    </div>
+  </div>
+
+  <div class="solo-block reveal">
+    <p>🔥 Solo de Guitare Électrique</p>
+    <p>Notes longues · Bends émotionnels · Montée vers un climax dévastateur</p>
+  </div>
+
+  <div class="stanza refrain reveal">
+    <span class="stanza-label">Refrain Final — Puissant</span>
+    <div class="stanza-lines">
+      <span class="refrain-highlight">Galabrielle</span>, t'es le feu dans mes veines<br>
+      Même au bord du vide, j'oublie la peine<br>
+      Quand les étoiles tombent du ciel<br>
+      Je tends les mains vers toi, <span class="refrain-highlight">Galabrielle</span>
+    </div>
+  </div>
+
+  <div class="stanza reveal">
+    <span class="stanza-label">Outro — Doux</span>
+    <div class="stanza-lines">
+      Dans chaque vie, dans chaque ciel…<br>
+      Je t'aimerai encore… <em>Galabrielle</em>
+    </div>
+  </div>
+</section>
+
+<!-- ORNAMENT -->
+<div class="ornament">
+  <div class="ornament-line"></div>
+  <div class="ornament-symbol">✦</div>
+  <div class="ornament-line"></div>
+</div>
+
+<!-- VERSIONS -->
+<section class="versions-section" id="versions">
+  <div class="versions-inner">
+    <div class="versions-header">
+      <p class="section-label reveal">Discographie</p>
+      <h2 class="versions-title reveal">Les Versions</h2>
+    </div>
+
+    <div class="track reveal" data-src="Galabrielle__Belle_Guerrière.mp3" data-title="Galabrielle — Version Finale" data-type="Master">
+      <span class="track-num">01</span>
+      <div class="track-play"><div class="play-icon"></div></div>
+      <div class="track-info">
+        <div class="track-name">Galabrielle — Version Finale</div>
+        <div class="track-desc">La version officielle, complète et cinématographique</div>
+      </div>
+      <span class="track-type">Master</span>
+    </div>
+
+    <div class="track reveal reveal-delay-1" data-src="Galabrielle__Belle_guerrière_-_v5.mp3" data-title="Belle Guerrière — v5" data-type="Alternate">
+      <span class="track-num">02</span>
+      <div class="track-play"><div class="play-icon"></div></div>
+      <div class="track-info">
+        <div class="track-name">Belle Guerrière — v5</div>
+        <div class="track-desc">Arrangement orchestral amplifié, solo de guitare en avant-plan</div>
+      </div>
+      <span class="track-type">Alternate</span>
+    </div>
+
+    <div class="track reveal reveal-delay-1" data-src="Galabrielle__Belle_guerrière_-_v4_-_solo_3_00.mp3" data-title="Belle Guerrière v4 — Solo Extended" data-type="Extended">
+      <span class="track-num">03</span>
+      <div class="track-play"><div class="play-icon"></div></div>
+      <div class="track-info">
+        <div class="track-name">Belle Guerrière — v4 Solo Extended</div>
+        <div class="track-desc">Version étendue mettant en valeur le solo à 3:00</div>
+      </div>
+      <span class="track-type">Extended</span>
+    </div>
+
+    <div class="track reveal reveal-delay-2" data-src="Galabrielle__femme_de_guerre.mp3" data-title="Femme de Guerre" data-type="Variant">
+      <span class="track-num">04</span>
+      <div class="track-play"><div class="play-icon"></div></div>
+      <div class="track-info">
+        <div class="track-name">Femme de Guerre</div>
+        <div class="track-desc">Variation plus sombre, tonalité guerrière et dramatique</div>
+      </div>
+      <span class="track-type">Variant</span>
+    </div>
+
+    <div class="track reveal reveal-delay-2" data-src="Galabrielle.mp3" data-title="Galabrielle — Demo Original" data-type="Demo">
+      <span class="track-num">05</span>
+      <div class="track-play"><div class="play-icon"></div></div>
+      <div class="track-info">
+        <div class="track-name">Galabrielle — Demo Original</div>
+        <div class="track-desc">La maquette fondatrice, brute et intense</div>
+      </div>
+      <span class="track-type">Demo</span>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery-section" id="artwork">
+  <div class="gallery-inner">
+    <div class="gallery-header">
+      <p class="section-label reveal">Artwork</p>
+      <h2 class="gallery-title reveal">Visuels du Single</h2>
+    </div>
+    <div class="gallery-grid">
+      <div class="gallery-item reveal">
+        <img src="cover.webp" alt="Cover Art 1" onerror="this.parentElement.style.background='#1a1020'">
+        <div class="gallery-item-overlay"><span class="gallery-item-label">Cover Officielle</span></div>
+      </div>
+      <div class="gallery-item reveal reveal-delay-1">
+        <img src="cover2.webp" alt="Cover Art 2" onerror="this.parentElement.style.background='#201018'">
+        <div class="gallery-item-overlay"><span class="gallery-item-label">Artwork Alternatif</span></div>
+      </div>
+      <div class="gallery-item reveal reveal-delay-2">
+        <img src="cover3.jpeg" alt="Cover Art 3" onerror="this.parentElement.style.background='#120a18'">
+        <div class="gallery-item-overlay"><span class="gallery-item-label">Belle Guerrière</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STREAMING -->
+<section class="stream-section" id="stream">
+  <div class="stream-bg"></div>
+  <p class="section-label reveal">Écouter</p>
+  <h2 class="stream-title reveal">Disponible partout</h2>
+  <p class="stream-subtitle reveal reveal-delay-1">Laissez Galabrielle entrer dans votre monde</p>
+  <div class="stream-buttons reveal reveal-delay-1">
+    <a href="#" class="stream-btn"><span class="stream-icon">♫</span> Spotify</a>
+    <a href="#" class="stream-btn"><span class="stream-icon">♪</span> Apple Music</a>
+    <a href="#" class="stream-btn"><span class="stream-icon">▶</span> YouTube Music</a>
+    <a href="#" class="stream-btn"><span class="stream-icon">◈</span> Deezer</a>
+    <a href="#" class="stream-btn"><span class="stream-icon">⬡</span> Tidal</a>
+  </div>
+</section>
+
+<!-- STICKY PLAYER -->
+<div id="sticky-player">
+  <img class="player-thumb" src="cover.webp" alt="cover">
+  <div class="player-info">
+    <div class="player-track-name" id="player-track-name">—</div>
+    <div class="player-track-sub" id="player-track-sub">The Onyx</div>
+  </div>
+  <div class="player-controls">
+    <button class="ctrl-btn" id="prev-btn" title="Précédent">&#9664;&#9664;</button>
+    <button id="play-pause-btn"><span class="pp-icon" id="pp-icon">&#9654;</span></button>
+    <button class="ctrl-btn" id="next-btn" title="Suivant">&#9654;&#9654;</button>
+  </div>
+  <div class="player-progress-wrap">
+    <div class="progress-bar-bg" id="progress-bar">
+      <div id="progress-fill"></div>
+    </div>
+    <div class="player-time-row">
+      <span id="time-current">0:00</span>
+      <span id="time-total">0:00</span>
+    </div>
+  </div>
+  <div class="player-volume">
+    <span>&#9834;</span>
+    <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="0.8">
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">The Onyx</div>
+  <p class="footer-text">© 2025 The Onyx · Tous droits réservés · Galabrielle, Belle Guerrière</p>
+</footer>
+
+<script>
+// ===== EMBER PARTICLES =====
+const canvas = document.getElementById('ember-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+class Ember {
+  constructor() { this.reset(); }
+  reset() {
+    this.x = Math.random() * W;
+    this.y = H + 20;
+    this.size = Math.random() * 2.5 + 0.5;
+    this.speedY = Math.random() * 1.2 + 0.3;
+    this.speedX = (Math.random() - 0.5) * 0.8;
+    this.life = 0;
+    this.maxLife = Math.random() * 200 + 100;
+    this.hue = Math.random() * 30 + 20;
+    this.wobble = Math.random() * Math.PI * 2;
+    this.wobbleSpeed = (Math.random() - 0.5) * 0.05;
+  }
+  update() {
+    this.life++;
+    this.y -= this.speedY;
+    this.wobble += this.wobbleSpeed;
+    this.x += this.speedX + Math.sin(this.wobble) * 0.4;
+    if (this.life > this.maxLife || this.y < -20) this.reset();
+  }
+  draw() {
+    const alpha = Math.min(this.life / 40, 1) * (1 - this.life / this.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha * 0.7;
+    ctx.fillStyle = `hsl(${this.hue}, 90%, 65%)`;
+    ctx.shadowBlur = 6;
+    ctx.shadowColor = `hsl(${this.hue}, 90%, 60%)`;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+for (let i = 0; i < 80; i++) {
+  const e = new Ember();
+  e.y = Math.random() * H;
+  e.life = Math.random() * e.maxLife;
+  particles.push(e);
+}
+function animate() {
+  ctx.clearRect(0, 0, W, H);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ===== SCROLL REVEAL =====
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+revealEls.forEach(el => observer.observe(el));
+
+document.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  const heroBg = document.querySelector('.hero-img-overlay');
+  if (heroBg) heroBg.style.transform = `translateY(${scrolled * 0.3}px)`;
+});
+
+// ===== AUDIO PLAYER =====
+const audio = new Audio();
+audio.volume = 0.8;
+
+const tracks = Array.from(document.querySelectorAll('.track[data-src]'));
+let currentIndex = -1;
+let isPlaying = false;
+
+const player       = document.getElementById('sticky-player');
+const ppBtn        = document.getElementById('play-pause-btn');
+const ppIcon       = document.getElementById('pp-icon');
+const prevBtn      = document.getElementById('prev-btn');
+const nextBtn      = document.getElementById('next-btn');
+const progressBar  = document.getElementById('progress-bar');
+const progressFill = document.getElementById('progress-fill');
+const timeCurrent  = document.getElementById('time-current');
+const timeTotal    = document.getElementById('time-total');
+const volSlider    = document.getElementById('volume-slider');
+const trackNameEl  = document.getElementById('player-track-name');
+const trackSubEl   = document.getElementById('player-track-sub');
+
+function fmt(s) {
+  if (isNaN(s)) return '0:00';
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2,'0')}`;
+}
+
+function loadTrack(index, autoplay = true) {
+  if (index < 0 || index >= tracks.length) return;
+
+  // Reset previous active track styling
+  if (currentIndex >= 0) {
+    tracks[currentIndex].classList.remove('playing');
+    tracks[currentIndex].querySelector('.play-icon').innerHTML = '';
+    tracks[currentIndex].querySelector('.play-icon').style.cssText = '';
+  }
+
+  currentIndex = index;
+  const t = tracks[index];
+  audio.src = t.dataset.src;
+  trackNameEl.textContent = t.dataset.title;
+  trackSubEl.textContent  = t.dataset.type + ' · The Onyx';
+  player.classList.add('active');
+
+  // Style the active track
+  t.classList.add('playing');
+  stylePlayIcon(t.querySelector('.play-icon'), true);
+
+  if (autoplay) {
+    audio.play().then(() => { isPlaying = true; updatePPBtn(); }).catch(() => {});
+  }
+}
+
+function stylePlayIcon(el, playing) {
+  if (playing) {
+    el.style.cssText = 'width:10px;height:12px;border:none;background:none;display:flex;gap:3px;align-items:center';
+    el.innerHTML = '<span style="display:block;width:3px;height:12px;background:var(--gold);border-radius:1px"></span><span style="display:block;width:3px;height:12px;background:var(--gold);border-radius:1px"></span>';
+  } else {
+    el.style.cssText = '';
+    el.innerHTML = '';
+  }
+}
+
+function updatePPBtn() {
+  ppIcon.innerHTML = isPlaying ? '&#9646;&#9646;' : '&#9654;';
+  ppIcon.style.letterSpacing = isPlaying ? '2px' : '0';
+}
+
+// Click a track row
+tracks.forEach((t, i) => {
+  t.addEventListener('click', () => {
+    if (i === currentIndex && isPlaying) {
+      audio.pause();
+      isPlaying = false;
+      stylePlayIcon(t.querySelector('.play-icon'), false);
+      updatePPBtn();
+    } else if (i === currentIndex && !isPlaying) {
+      audio.play();
+      isPlaying = true;
+      stylePlayIcon(t.querySelector('.play-icon'), true);
+      updatePPBtn();
+    } else {
+      loadTrack(i);
+      updatePPBtn();
+    }
+  });
+});
+
+// Play/Pause button
+ppBtn.addEventListener('click', () => {
+  if (currentIndex < 0) { loadTrack(0); return; }
+  if (isPlaying) {
+    audio.pause();
+    isPlaying = false;
+    stylePlayIcon(tracks[currentIndex].querySelector('.play-icon'), false);
+  } else {
+    audio.play();
+    isPlaying = true;
+    stylePlayIcon(tracks[currentIndex].querySelector('.play-icon'), true);
+  }
+  updatePPBtn();
+});
+
+// Prev / Next
+prevBtn.addEventListener('click', () => {
+  const idx = currentIndex <= 0 ? tracks.length - 1 : currentIndex - 1;
+  loadTrack(idx);
+  updatePPBtn();
+});
+
+nextBtn.addEventListener('click', () => {
+  const idx = (currentIndex + 1) % tracks.length;
+  loadTrack(idx);
+  updatePPBtn();
+});
+
+// Auto-next
+audio.addEventListener('ended', () => {
+  stylePlayIcon(tracks[currentIndex].querySelector('.play-icon'), false);
+  const next = (currentIndex + 1) % tracks.length;
+  loadTrack(next);
+  updatePPBtn();
+});
+
+// Progress
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  const pct = (audio.currentTime / audio.duration) * 100;
+  progressFill.style.width = pct + '%';
+  timeCurrent.textContent = fmt(audio.currentTime);
+});
+
+audio.addEventListener('loadedmetadata', () => {
+  timeTotal.textContent = fmt(audio.duration);
+});
+
+// Click on progress bar to seek
+progressBar.addEventListener('click', (e) => {
+  const rect = progressBar.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  audio.currentTime = pct * audio.duration;
+});
+
+// Volume
+volSlider.addEventListener('input', () => { audio.volume = volSlider.value; });
+
+// Add bottom padding to page so player doesn't cover footer
+document.body.style.paddingBottom = '80px';
+</script>
+</body>
+</html>
